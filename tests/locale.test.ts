@@ -1,4 +1,5 @@
-import { assert, assertEquals, assertRejects } from "@std/assert";
+import assert from "node:assert/strict";
+import { test } from "node:test";
 import {
 	BUILTIN_LOCALES,
 	COUNTRIES,
@@ -9,52 +10,55 @@ import {
 	registerLocale,
 } from "../src/mod.ts";
 
-Deno.test("en is the always-available default", () => {
-	assert(hasLocale("en"));
+test("en is the always-available default", () => {
+	assert.ok(hasLocale("en"));
 	const en = getRegisteredLocale("en")!;
-	assertEquals(en.SK, "Slovakia");
-	assertEquals(getName("SK"), "Slovakia");
-	assertEquals(getName("SK", "en"), "Slovakia");
+	assert.deepStrictEqual(en.SK, "Slovakia");
+	assert.deepStrictEqual(getName("SK"), "Slovakia");
+	assert.deepStrictEqual(getName("SK", "en"), "Slovakia");
 });
 
-Deno.test("loadLocale('en') resolves to the English names", async () => {
+test("loadLocale('en') resolves to the English names", async () => {
 	const en = await loadLocale("en");
-	for (const c of COUNTRIES) assertEquals(en[c.iso], c.name);
+	for (const c of COUNTRIES) assert.deepStrictEqual(en[c.iso], c.name);
 });
 
-Deno.test("loadLocale('sk') lazily loads and covers every country", async () => {
+test("loadLocale('sk') lazily loads and covers every country", async () => {
 	const sk = await loadLocale("sk");
-	assertEquals(sk.SK, "Slovensko");
-	assertEquals(sk.DE, "Nemecko");
+	assert.deepStrictEqual(sk.SK, "Slovensko");
+	assert.deepStrictEqual(sk.DE, "Nemecko");
 	for (const c of COUNTRIES) {
-		assert(
+		assert.ok(
 			typeof sk[c.iso] === "string" && sk[c.iso].length > 0,
 			`missing sk for ${c.iso}`,
 		);
 	}
 	// once loaded it is synchronously available
-	assert(hasLocale("sk"));
-	assertEquals(getName("DE", "sk"), "Nemecko");
+	assert.ok(hasLocale("sk"));
+	assert.deepStrictEqual(getName("DE", "sk"), "Nemecko");
 });
 
-Deno.test("getName falls back to English for unknown locale entries", () => {
+test("getName falls back to English for unknown locale entries", () => {
 	registerLocale("xx", { SK: "Slovensko-XX" }); // partial locale
-	assertEquals(getName("SK", "xx"), "Slovensko-XX");
-	assertEquals(getName("DE", "xx"), "Germany"); // falls back to English
-	assertEquals(getName("ZZ", "xx"), undefined); // unknown iso
+	assert.deepStrictEqual(getName("SK", "xx"), "Slovensko-XX");
+	assert.deepStrictEqual(getName("DE", "xx"), "Germany"); // falls back to English
+	assert.deepStrictEqual(getName("ZZ", "xx"), undefined); // unknown iso
 });
 
-Deno.test("registerLocale round-trips (case-insensitive code)", () => {
+test("registerLocale round-trips (case-insensitive code)", () => {
 	registerLocale("Fr", { SK: "Slovaquie" });
-	assertEquals(getName("SK", "fr"), "Slovaquie");
-	assert(hasLocale("FR"));
+	assert.deepStrictEqual(getName("SK", "fr"), "Slovaquie");
+	assert.ok(hasLocale("FR"));
 });
 
-Deno.test("loadLocale rejects unknown, unregistered locales", async () => {
-	await assertRejects(() => loadLocale("zz"), Error, "Unknown locale");
+test("loadLocale rejects unknown, unregistered locales", async () => {
+	await assert.rejects(
+		() => loadLocale("zz"),
+		(e: unknown) => e instanceof Error && e.message.includes("Unknown locale"),
+	);
 });
 
-Deno.test("BUILTIN_LOCALES advertises en + sk", () => {
-	assert(BUILTIN_LOCALES.includes("en"));
-	assert(BUILTIN_LOCALES.includes("sk"));
+test("BUILTIN_LOCALES advertises en + sk", () => {
+	assert.ok(BUILTIN_LOCALES.includes("en"));
+	assert.ok(BUILTIN_LOCALES.includes("sk"));
 });

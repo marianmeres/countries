@@ -1,4 +1,6 @@
-import { assert } from "@std/assert";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
 
 /**
  * Guard the core's dependency boundary. These are cheap source scans (not a
@@ -23,15 +25,15 @@ function staticSpecifiers(src: string): string[] {
 	return [...src.matchAll(re)].map((m) => m[1]);
 }
 
-Deno.test("core does not statically import searchable or locale data", async () => {
+test("core does not statically import searchable or locale data", async () => {
 	for (const file of CORE_FILES) {
-		const src = await Deno.readTextFile(new URL(`../src/${file}`, import.meta.url));
+		const src = await readFile(new URL(`../src/${file}`, import.meta.url), "utf8");
 		for (const spec of staticSpecifiers(src)) {
-			assert(
+			assert.ok(
 				!spec.includes("@marianmeres/searchable"),
 				`${file} statically imports searchable: ${spec}`,
 			);
-			assert(
+			assert.ok(
 				!/\/locales\//.test(spec),
 				`${file} statically imports a locale module: ${spec}`,
 			);
@@ -39,17 +41,17 @@ Deno.test("core does not statically import searchable or locale data", async () 
 	}
 });
 
-Deno.test("locale loader references locales only via dynamic import()", async () => {
-	const src = await Deno.readTextFile(new URL("../src/locale.ts", import.meta.url));
+test("locale loader references locales only via dynamic import()", async () => {
+	const src = await readFile(new URL("../src/locale.ts", import.meta.url), "utf8");
 	// the only mention of a locale module must be inside import("...")
 	const dynamicHits = [...src.matchAll(/import\(\s*["']([^"']+)["']\s*\)/g)].map((m) =>
 		m[1]
 	);
-	assert(
+	assert.ok(
 		dynamicHits.some((s) => s.includes("/locales/")),
 		"expected a dynamic locale import",
 	);
-	assert(
+	assert.ok(
 		staticSpecifiers(src).every((s) => !s.includes("/locales/")),
 		"locale.ts must not statically import a locale",
 	);

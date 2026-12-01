@@ -1,23 +1,24 @@
-import { assert, assertEquals } from "@std/assert";
+import assert from "node:assert/strict";
+import { test } from "node:test";
 import { flagToIso, isoToFlag, isValidIso } from "../src/flag.ts";
 
-Deno.test("isValidIso", () => {
-	assert(isValidIso("SK"));
-	assert(isValidIso("sk"));
-	assert(!isValidIso("S"));
-	assert(!isValidIso("SKK"));
-	assert(!isValidIso("S1"));
+test("isValidIso", () => {
+	assert.ok(isValidIso("SK"));
+	assert.ok(isValidIso("sk"));
+	assert.ok(!isValidIso("S"));
+	assert.ok(!isValidIso("SKK"));
+	assert.ok(!isValidIso("S1"));
 });
 
-Deno.test("isoToFlag", () => {
-	assertEquals(isoToFlag("SK"), "🇸🇰");
-	assertEquals(isoToFlag("us"), "🇺🇸");
-	assertEquals(isoToFlag("bad"), "");
+test("isoToFlag", () => {
+	assert.deepStrictEqual(isoToFlag("SK"), "🇸🇰");
+	assert.deepStrictEqual(isoToFlag("us"), "🇺🇸");
+	assert.deepStrictEqual(isoToFlag("bad"), "");
 });
 
-Deno.test("flagToIso is the inverse of isoToFlag", () => {
+test("flagToIso is the inverse of isoToFlag", () => {
 	for (const iso of ["SK", "US", "DE", "JP"]) {
-		assertEquals(flagToIso(isoToFlag(iso)), iso);
+		assert.deepStrictEqual(flagToIso(isoToFlag(iso)), iso);
 	}
-	assertEquals(flagToIso("not a flag"), "");
+	assert.deepStrictEqual(flagToIso("not a flag"), "");
 });
