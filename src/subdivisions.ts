@@ -63,10 +63,7 @@ const registry = new Map<string, Subdivision[]>();
  * this package does not bundle, to synchronously install a statically imported
  * bundled list, or to override a bundled list with your own.
  */
-export function registerSubdivisions(
-	iso: string,
-	subdivisions: Subdivision[],
-): void {
+export function registerSubdivisions(iso: string, subdivisions: Subdivision[]): void {
 	registry.set(iso.toUpperCase(), subdivisions);
 }
 

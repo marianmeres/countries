@@ -21,8 +21,8 @@
  * ```
  */
 
-import type { LocaleNames } from "./types.ts";
 import { COUNTRIES } from "./_data.ts";
+import type { LocaleNames } from "./types.ts";
 
 export type { LocaleNames } from "./types.ts";
 

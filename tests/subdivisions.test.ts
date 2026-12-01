@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { byIso } from "../src/mod.ts";
+import CA from "../src/subdivisions/ca.ts";
+import US from "../src/subdivisions/us.ts";
 import {
 	BUILTIN_SUBDIVISIONS,
 	getRegisteredSubdivisions,
@@ -8,9 +11,6 @@ import {
 	registerSubdivisions,
 	type Subdivision,
 } from "../src/subdivisions.ts";
-import US from "../src/subdivisions/us.ts";
-import CA from "../src/subdivisions/ca.ts";
-import { byIso } from "../src/mod.ts";
 
 function assertIntegrity(list: Subdivision[], allowedCategories: string[]) {
 	const codes = new Set<string>();
@@ -114,11 +114,13 @@ test("registerSubdivisions round-trips (case-insensitive) and can override", asy
 	assert.strictEqual(await loadSubdivisions("De"), de);
 
 	// registered lists take precedence over bundled ones
-	const usOverride: Subdivision[] = [{
-		code: "MI",
-		name: "Michigan",
-		category: "state",
-	}];
+	const usOverride: Subdivision[] = [
+		{
+			code: "MI",
+			name: "Michigan",
+			category: "state",
+		},
+	];
 	registerSubdivisions("US", usOverride);
 	assert.strictEqual(await loadSubdivisions("US"), usOverride);
 	// restore the bundled list for any later tests

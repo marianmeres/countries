@@ -10,10 +10,10 @@ code-split.
 ## Table of Contents
 
 - [Core (`@marianmeres/countries`)](#core)
-  - [Lookups](#lookups)
-  - [Lookup maps](#lookup-maps)
-  - [Flag helpers](#flag-helpers)
-  - [i18n](#i18n)
+    - [Lookups](#lookups)
+    - [Lookup maps](#lookup-maps)
+    - [Flag helpers](#flag-helpers)
+    - [i18n](#i18n)
 - [Search (`@marianmeres/countries/search`)](#search)
 - [Timezones (`@marianmeres/countries/timezones`)](#timezones)
 - [Subdivisions (`@marianmeres/countries/subdivisions`)](#subdivisions)
@@ -325,17 +325,17 @@ name, alpha-2, alpha-3, dial code, and aliases.
 **Parameters:**
 
 - `options` ([CountrySearchOptions](#countrysearchoptions), optional)
-  - `options.names` ([LocaleNames](#localenames), optional) — localized display
-    names to index. English is always indexed too. Default: English only.
-  - `options.aliases` (`Record<string, string[]>`, optional) — extra terms per
-    ISO. Merged with [COMMON_ALIASES](#common_aliases) unless `commonAliases` is
-    `false`.
-  - `options.commonAliases` (boolean, optional) — include the built-in aliases.
-    Default: `true`.
-  - `options.countries` ([Country](#country) `[]`, optional) — restrict the index
-    to a subset. Default: all.
-  - `options.strategy` ([SearchStrategy](#searchstrategy), optional) — default
-    strategy used by `search`. Default: `"prefix"`.
+    - `options.names` ([LocaleNames](#localenames), optional) — localized display
+      names to index. English is always indexed too. Default: English only.
+    - `options.aliases` (`Record<string, string[]>`, optional) — extra terms per
+      ISO. Merged with [COMMON_ALIASES](#common_aliases) unless `commonAliases` is
+      `false`.
+    - `options.commonAliases` (boolean, optional) — include the built-in aliases.
+      Default: `true`.
+    - `options.countries` ([Country](#country) `[]`, optional) — restrict the index
+      to a subset. Default: all.
+    - `options.strategy` ([SearchStrategy](#searchstrategy), optional) — default
+      strategy used by `search`. Default: `"prefix"`.
 
 **Returns:** [CountrySearch](#countrysearch)
 

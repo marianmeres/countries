@@ -1,33 +1,39 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { SEED } from "../scripts/_seed.ts";
+import { isoToFlag } from "../src/flag.ts";
 import {
 	byContinent,
 	byDialCode,
 	byIso,
 	byIso3,
 	byNumeric,
-	type ContinentCode,
 	CONTINENTS,
 	COUNTRIES,
+	type ContinentCode,
 	DIAL_CODE_MAP,
 	DIAL_CODES_DESC,
 	ISO_MAP,
 } from "../src/mod.ts";
-import { isoToFlag } from "../src/flag.ts";
-import { SEED } from "../scripts/_seed.ts";
 
 const EXPECTED_COUNT = 234;
 
 test("data: generated COUNTRIES is in sync with the seed (run `pnpm run gen`)", () => {
-	assert.deepStrictEqual(COUNTRIES.map((c) => c.iso), SEED.map((s) => s.iso));
+	assert.deepStrictEqual(
+		COUNTRIES.map((c) => c.iso),
+		SEED.map((s) => s.iso),
+	);
 	for (const s of SEED) {
 		const c = byIso(s.iso)!;
 		// the seed fields are authoritative and must never be mutated by enrichment
-		assert.deepStrictEqual({ name: c.name, dialCode: c.dialCode, flag: c.flag }, {
-			name: s.name,
-			dialCode: s.dialCode,
-			flag: s.flag,
-		});
+		assert.deepStrictEqual(
+			{ name: c.name, dialCode: c.dialCode, flag: c.flag },
+			{
+				name: s.name,
+				dialCode: s.dialCode,
+				flag: s.flag,
+			},
+		);
 	}
 });
 
@@ -118,7 +124,9 @@ test("byContinent: returns the right bucket", () => {
 	assert.ok(eu.some((c) => c.iso === "SK"));
 	assert.ok(!eu.some((c) => c.iso === "US"));
 	// every country is reachable through exactly one continent bucket
-	const total = (Object.keys(CONTINENTS) as ContinentCode[])
-		.reduce((n, k) => n + byContinent(k).length, 0);
+	const total = (Object.keys(CONTINENTS) as ContinentCode[]).reduce(
+		(n, k) => n + byContinent(k).length,
+		0,
+	);
 	assert.deepStrictEqual(total, COUNTRIES.length);
 });

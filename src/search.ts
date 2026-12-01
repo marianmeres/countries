@@ -24,8 +24,8 @@
  */
 
 import { Searchable } from "@marianmeres/searchable";
-import type { Country, LocaleNames } from "./types.ts";
 import { byIso, COUNTRIES } from "./countries.ts";
+import type { Country, LocaleNames } from "./types.ts";
 
 // Re-exported so the `index` escape hatch on CountrySearch references a public type.
 export type { Searchable };

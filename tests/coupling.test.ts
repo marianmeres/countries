@@ -44,8 +44,8 @@ test("core does not statically import searchable or locale data", async () => {
 test("locale loader references locales only via dynamic import()", async () => {
 	const src = await readFile(new URL("../src/locale.ts", import.meta.url), "utf8");
 	// the only mention of a locale module must be inside import("...")
-	const dynamicHits = [...src.matchAll(/import\(\s*["']([^"']+)["']\s*\)/g)].map((m) =>
-		m[1]
+	const dynamicHits = [...src.matchAll(/import\(\s*["']([^"']+)["']\s*\)/g)].map(
+		(m) => m[1],
 	);
 	assert.ok(
 		dynamicHits.some((s) => s.includes("/locales/")),

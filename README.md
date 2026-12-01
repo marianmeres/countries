@@ -271,19 +271,19 @@ Node LTS (`.node-version`), pnpm, Biome, `node:test`. The source is erasable-onl
 TypeScript that Node runs directly in the tests; `dist/` is built only for publishing to
 npm. JSR is served the `.ts` source (`jsr.json`).
 
-| Command                             | Does                                                               |
-| ----------------------------------- | ------------------------------------------------------------------ |
-| `pnpm install`                      | installs the dev tooling                                           |
-| `pnpm test` / `pnpm run test:watch` | `node --test` over `tests/**/*.test.ts`                            |
-| `pnpm run test:deno`                | the same suite on Deno, resolved as JSR consumers see it           |
-| `pnpm run typecheck`                | `tsc --noEmit` over `src`, `tests` and `scripts`                   |
-| `pnpm run lint` / `pnpm run format` | `biome check .` read-only / with `--write`                         |
-| `pnpm run gen`                      | regenerates the data files from `scripts/_seed.ts`                 |
-| `pnpm run build`                    | `tsc -p tsconfig.build.json` → `dist/`                             |
-| `pnpm run smoke`                    | builds, packs and installs the npm package, imports every entry    |
-| `pnpm run ci`                       | typecheck + lint + test + smoke, what CI runs                      |
-| `pnpm run jsr:check`                | `deno publish --dry-run` with the `package.json` version           |
-| `pnpm run rp` / `pnpm run rpm`      | patch / minor release, then publish to npm and JSR                 |
+| Command                             | Does                                                            |
+| ----------------------------------- | --------------------------------------------------------------- |
+| `pnpm install`                      | installs the dev tooling                                        |
+| `pnpm test` / `pnpm run test:watch` | `node --test` over `tests/**/*.test.ts`                         |
+| `pnpm run test:deno`                | the same suite on Deno, resolved as JSR consumers see it        |
+| `pnpm run typecheck`                | `tsc --noEmit` over `src`, `tests` and `scripts`                |
+| `pnpm run lint` / `pnpm run format` | `biome check .` read-only / with `--write`                      |
+| `pnpm run gen`                      | regenerates the data files from `scripts/_seed.ts`              |
+| `pnpm run build`                    | `tsc -p tsconfig.build.json` → `dist/`                          |
+| `pnpm run smoke`                    | builds, packs and installs the npm package, imports every entry |
+| `pnpm run ci`                       | typecheck + lint + test + smoke, what CI runs                   |
+| `pnpm run jsr:check`                | `deno publish --dry-run` with the `package.json` version        |
+| `pnpm run rp` / `pnpm run rpm`      | patch / minor release, then publish to npm and JSR              |
 
 ## License
 

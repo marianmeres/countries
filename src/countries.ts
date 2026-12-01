@@ -6,22 +6,18 @@
  * are kept separate so this module stays sync and dependency-free.
  */
 
-import type { ContinentCode, Country } from "./types.ts";
 import { COUNTRIES } from "./_data.ts";
+import type { ContinentCode, Country } from "./types.ts";
 
-export { COUNTRIES };
 export type { ContinentCode, Country } from "./types.ts";
 export { CONTINENTS } from "./types.ts";
+export { COUNTRIES };
 
 /** Lookup map: alpha-2 ISO code -> Country. */
-export const ISO_MAP: Map<string, Country> = new Map(
-	COUNTRIES.map((c) => [c.iso, c]),
-);
+export const ISO_MAP: Map<string, Country> = new Map(COUNTRIES.map((c) => [c.iso, c]));
 
 /** Lookup map: alpha-3 ISO code -> Country. */
-export const ISO3_MAP: Map<string, Country> = new Map(
-	COUNTRIES.map((c) => [c.iso3, c]),
-);
+export const ISO3_MAP: Map<string, Country> = new Map(COUNTRIES.map((c) => [c.iso3, c]));
 
 /** Lookup map: ISO numeric code -> Country. */
 export const NUMERIC_MAP: Map<string, Country> = new Map(
@@ -43,8 +39,9 @@ export const DIAL_CODE_MAP: Map<string, Country[]> = (() => {
  * Unique dial codes sorted longest-first, for prefix detection during paste.
  * Longest-first ensures `+1684` (American Samoa) matches before `+1` (US).
  */
-export const DIAL_CODES_DESC: string[] = [...new Set(COUNTRIES.map((c) => c.dialCode))]
-	.sort((a, b) => b.length - a.length || a.localeCompare(b));
+export const DIAL_CODES_DESC: string[] = [
+	...new Set(COUNTRIES.map((c) => c.dialCode)),
+].sort((a, b) => b.length - a.length || a.localeCompare(b));
 
 /** Find a country by alpha-2 ISO code (case-insensitive). */
 export function byIso(iso: string): Country | undefined {

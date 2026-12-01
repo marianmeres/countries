@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createCountrySearch } from "../src/search.ts";
 import { loadLocale } from "../src/mod.ts";
+import { createCountrySearch } from "../src/search.ts";
 
 const first = (arr: { iso: string }[]) => arr[0]?.iso;
 
@@ -20,7 +20,10 @@ test("search: by code (alpha-2 / alpha-3)", () => {
 test("search: fuzzy tolerates typos", () => {
 	const cs = createCountrySearch();
 	const res = cs.search("germny", "fuzzy", { maxDistance: 2 });
-	assert.ok(res.some((c) => c.iso === "DE"), "expected Germany in fuzzy results");
+	assert.ok(
+		res.some((c) => c.iso === "DE"),
+		"expected Germany in fuzzy results",
+	);
 });
 
 test("search: accent-insensitive via alias", () => {
@@ -57,18 +60,20 @@ test("search: locale-aware when names are passed in", async () => {
 
 test("search: subset restricts the index", () => {
 	const cs = createCountrySearch({
-		countries: [{
-			iso: "SK",
-			iso3: "SVK",
-			numeric: "703",
-			name: "Slovakia",
-			nativeName: "Slovensko",
-			dialCode: "421",
-			flag: "🇸🇰",
-			continent: "EU",
-			currency: "EUR",
-			capital: "Bratislava",
-		}],
+		countries: [
+			{
+				iso: "SK",
+				iso3: "SVK",
+				numeric: "703",
+				name: "Slovakia",
+				nativeName: "Slovensko",
+				dialCode: "421",
+				flag: "🇸🇰",
+				continent: "EU",
+				currency: "EUR",
+				capital: "Bratislava",
+			},
+		],
 	});
 	assert.deepStrictEqual(cs.search("germ").length, 0);
 	assert.deepStrictEqual(first(cs.search("slov")), "SK");
