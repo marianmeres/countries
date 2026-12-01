@@ -1,6 +1,6 @@
 {
   "name": "@marianmeres/countries",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Thin, dependency-free country dataset: ISO 3166-1 codes, dial codes, flags, continents, currencies, capitals and native names, with direct lookups, lazy tree-shakeable i18n, and opt-in fuzzy search, IANA timezones and ISO 3166-2 subdivisions.",
   "license": "MIT",
   "author": "Marian Meres",
