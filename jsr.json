@@ -1,0 +1,32 @@
+{
+  "name": "@marianmeres/countries",
+  "exports": {
+    ".": "./src/mod.ts",
+    "./search": "./src/search.ts",
+    "./subdivisions": "./src/subdivisions.ts",
+    "./subdivisions/us": "./src/subdivisions/us.ts",
+    "./subdivisions/ca": "./src/subdivisions/ca.ts",
+    "./timezones": "./src/timezones.ts",
+    "./locales/sk": "./src/locales/sk.ts"
+  },
+  "imports": {
+    "@marianmeres/searchable": "jsr:@marianmeres/searchable@^2.8.0"
+  },
+  "compilerOptions": {
+    "lib": ["deno.window"]
+  },
+  "minimumDependencyAge": {
+    "exclude": ["jsr:@marianmeres/*", "npm:@marianmeres/*"]
+  },
+  "publish": {
+    "include": [
+      "src/**/*.ts",
+      "README.md",
+      "API.md",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "LICENSE",
+      ".editorconfig"
+    ]
+  }
+}

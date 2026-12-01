@@ -11,7 +11,7 @@
  * permissively-licensed sources. The enrichment step may only ADD fields — it
  * must never overwrite anything declared here.
  *
- * To add/remove a country, edit this file and re-run `deno task gen`.
+ * To add/remove a country, edit this file and re-run `pnpm run gen`.
  */
 
 export interface SeedCountry {
@@ -25,7 +25,7 @@ export interface SeedCountry {
 	flag: string;
 }
 
-// deno-fmt-ignore
+// biome-ignore format: one country per line
 // prettier-ignore
 export const SEED: SeedCountry[] = [
 	{ iso: "AF", name: "Afghanistan", dialCode: "93", flag: "🇦🇫" },

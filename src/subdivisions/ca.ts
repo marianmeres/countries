@@ -11,7 +11,7 @@ import type { Subdivision } from "../types.ts";
  * `"QC"` -> `"CA-QC"`. Names are the canonical English forms (e.g. "Quebec",
  * not "Québec"), consistent with `Country.name`.
  */
-// deno-fmt-ignore
+// biome-ignore format: one subdivision per line
 // prettier-ignore
 const CA: Subdivision[] = [
 	{ code: "AB", name: "Alberta", category: "province" },

@@ -3,11 +3,15 @@
 ## Package Overview
 
 - **Name**: @marianmeres/countries
-- **Version**: 1.0.1
+- **Version**: 1.1.0
 - **License**: MIT
-- **Runtime**: Deno (primary), Node.js (via NPM/JSR)
-- **Language**: TypeScript
+- **Runtime**: runtime-neutral library (web standards only, no runtime APIs); Node LTS
+  (`.node-version`) for tooling and tests
+- **Language**: TypeScript (erasable-only)
 - **Type**: Library (country dataset + lookups)
+- **Registries**: npm gets `dist/` (manifest `package.json`); JSR gets the `.ts` source
+  (manifest `jsr.json`, no version)
+- **Tooling**: pnpm, `node:test`, `tsc` (type gate + npm build), Biome (format + lint)
 
 ## Purpose
 
@@ -22,7 +26,7 @@ Thin, dependency-free country dataset for:
   tree-shakeable data modules + lazy loader/registry for custom lists
 
 Membership: **234** countries/territories, matching the canonical list used by the
-`@marianmeres/stuic` phone/country inputs (asserted by `tests/coupling.test.ts`).
+`@marianmeres/stuic` phone/country inputs (count asserted by `tests/countries.test.ts`).
 
 ## Architecture
 
@@ -46,9 +50,18 @@ src/
 
 scripts/
 ├── _seed.ts          # HAND-EDITED source of truth (iso/name/dialCode/flag)
-├── gen-data.ts       # Regenerates _data.ts, _timezones.ts, locales/*.ts
-└── build-npm.ts      # NPM build — entryPoints must mirror deno.json exports
+├── gen-data.ts       # Regenerates _data.ts, _timezones.ts, locales/*.ts (`pnpm run gen`)
+└── smoke-npm.ts      # Packs + installs the npm tarball, imports every entry (`pnpm run smoke`)
+
+package.json          # manifest of record: version, npm exports (dist/), scripts, deps
+jsr.json              # JSR manifest: exports (src/), jsr: import map, publish.include
+tsconfig.json         # type gate (src, tests, scripts; noEmit)
+tsconfig.build.json   # src → dist (ESM + .d.ts) for npm
+biome.json            # format + lint
 ```
+
+`package.json` `exports` (→ `dist/*.js`) and `jsr.json` `exports` (→ `src/*.ts`) list the
+same subpaths; `scripts/smoke-npm.ts` (`EXPECTED_EXPORTS`) asserts the npm set.
 
 ## Entry Points
 
@@ -182,17 +195,23 @@ interface Country {
 1. **Do not hand-edit generated files.** `src/_data.ts`, `src/_timezones.ts`, and
    `src/locales/*.ts` are produced by `scripts/gen-data.ts`. Edit the hand-curated
    `scripts/_seed.ts` (source of truth for `iso`/`name`/`dialCode`/`flag`), then
-   regenerate with `deno task gen`. Output is deterministic (byte-identical on
-   re-run) and committed.
+   regenerate with `pnpm run gen`. Output is deterministic (byte-identical on
+   re-run) and committed: the three sources are exact-pinned devDependencies, and the
+   generator runs `biome check --write` on what it emits. The big tables carry
+   `// biome-ignore format:` + `// prettier-ignore` (one entry per line); the
+   hand-maintained `src/subdivisions/*.ts` and `scripts/_seed.ts` carry the same pair.
 2. **Keep the core dependency-free.** Only `src/search.ts` may import
    `@marianmeres/searchable`. Direct-lookup consumers must never bundle the index.
 3. **Lazy loaders must use static string literals.** In `locale.ts`
    (`BUILTIN_LOCALE_LOADERS`) and `subdivisions.ts` (`BUILTIN_SUBDIVISION_LOADERS`),
    each value MUST be `() => import("./<dir>/<literal>.ts")`. A dynamic,
    template-literal `import()` of a computed path silently breaks the npm build
-   and tree-shaking. (LOAD-BEARING — see the comments in both files.)
-4. **Membership is coupled to `@marianmeres/stuic`.** `tests/coupling.test.ts`
-   asserts the 234-entry list matches. Changing membership requires updating both.
+   (tsc rewrites only static `.ts` literals to `.js`) and tree-shaking.
+   (LOAD-BEARING — see the comments in both files; `pnpm run smoke` exercises both
+   loaders from the built `dist/`.)
+4. **Membership is coupled to `@marianmeres/stuic`.** `tests/countries.test.ts`
+   asserts the 234-entry count (`tests/coupling.test.ts` guards the core's import
+   boundary). Changing membership requires updating both packages.
 5. **Flag helpers stay table-free.** `isoToFlag`/`flagToIso` are computed from
    regional-indicator codepoints; do not introduce a lookup table.
 6. **Subdivision data is HAND-MAINTAINED, not generated.** `src/subdivisions/*.ts`
@@ -201,46 +220,64 @@ interface Country {
    prefix). Integrity (counts, categories, order, uniqueness) is asserted by
    `tests/subdivisions.test.ts`. Bundled coverage is demand-driven (US, CA) —
    do not add a full-world ISO 3166-2 dump.
+7. **Runtime policy**: Node at the keyboard, npm as the registry. No `Deno.*`, `Bun.*`,
+   `jsr:` or `npm:` specifiers in source, tests or scripts. The suite runs on Node (the
+   gate) and on Deno (`test:deno`), so tests use only `node:test` + `node:assert/strict`
+   (+ `node:fs`).
+8. **Erasable TypeScript**: no `enum`, `namespace`, constructor parameter properties;
+   `import type` for type-only imports; relative imports keep their `.ts` extension
+   (tsc rewrites them to `.js` in `dist/`). Node strips types and never checks them:
+   `pnpm run typecheck` is the type gate.
+9. **JSR keeps the JSR copy of searchable.** `jsr.json` maps `@marianmeres/searchable`
+   to `jsr:`, so Deno consumers keep the one JSR copy in their graph;
+   keep its range in step with `package.json`'s `dependencies`.
 
 ## Before Making Changes
 
-- [ ] Editing country data? Change `scripts/_seed.ts`, then run `deno task gen`.
-- [ ] Run `deno task test` (40 tests; includes the stuic coupling check).
-- [ ] Adding a locale? Add the seed translations + regenerate, then register a
-      static-literal loader in `locale.ts` and add the entry point in
-      `deno.json` and `scripts/build-npm.ts`.
+- [ ] Editing country data? Change `scripts/_seed.ts`, then run `pnpm run gen`.
+- [ ] Run `pnpm run ci` (typecheck, lint, 40 tests, npm smoke).
+- [ ] Adding a locale? In `gen-data.ts`, register its `i18n-iso-countries` lang JSON
+      and add it to `EMIT_LOCALES`; regenerate, then
+      register a static-literal loader in `locale.ts` and add the entry point in
+      `package.json` `exports`, `jsr.json` `exports` and `scripts/smoke-npm.ts`.
 - [ ] Adding a subdivision country? Create `src/subdivisions/<iso>.ts`
       (default export `Subdivision[]`, alphabetical, ISO 3166-2 sourced),
       register a static-literal loader in `src/subdivisions.ts`, add the entry
-      point in `deno.json` + `scripts/build-npm.ts`, extend
+      point in `package.json` + `jsr.json` + `scripts/smoke-npm.ts`, extend
       `tests/subdivisions.test.ts`, and document it in README.md + API.md.
 - [ ] Do not add dependencies to the core; keep `./search` the only consumer of searchable.
 
 ## Test Commands
 
 ```bash
-deno task test         # All tests (--allow-read)
-deno task test:watch   # Watch mode
+pnpm install           # dev tooling
+pnpm test              # All tests on Node (node --test)
+pnpm run test:watch    # Watch mode
+pnpm run test:deno     # Same suite on Deno, via jsr.json (before a release)
+pnpm run ci            # typecheck + lint + test + smoke (what CI runs)
 ```
 
 ## Build / Release Commands
 
 ```bash
-deno task gen          # Regenerate data files from scripts/_seed.ts
-deno task npm:build    # Build NPM package into .npm-dist/
-deno task npm:publish  # Build + npm publish
-deno publish           # Publish to JSR
-deno task publish      # deno publish + npm publish
-deno task rp           # Release patch + publish
-deno task rpm          # Release minor + publish
+pnpm run gen           # Regenerate data files from scripts/_seed.ts
+pnpm run build         # tsc → dist/ (npm)
+pnpm run smoke         # build, pack, npm-install, import every entry point
+pnpm run jsr:check     # deno publish --dry-run with the package.json version
+pnpm run format        # Biome, before committing
+pnpm run rp            # Release patch + publish npm and JSR (human action)
+pnpm run rpm           # Release minor + publish npm and JSR (human action)
 ```
+
+`rp` / `rpm` run `pnpm run ci` before the bump and publish npm, then JSR
+(`test:deno` first), between the tag and the push. No script is named `publish`.
 
 ## Dependencies
 
-- `@marianmeres/searchable` — fuzzy search backend (`./search` entry point only)
-- `@marianmeres/npmbuild` — NPM build tooling (build only)
-- `@std/assert` — test assertions
-- `@std/fs`, `@std/path` — file utilities (gen/build only)
+- Runtime: `@marianmeres/searchable` — fuzzy search backend (`./search` entry point
+  only); npm `dependencies`, `jsr:` in `jsr.json`
+- Dev: `typescript`, `@types/node`, `@biomejs/biome`; the generator's sources
+  `countries-list`, `i18n-iso-countries`, `countries-and-timezones` (exact pins)
 
 Data is generated from permissively-licensed sources (`countries-list`,
 `i18n-iso-countries`, `countries-and-timezones` — all MIT — plus the public-domain
@@ -314,7 +351,10 @@ await loadSubdivisions("SK"); // [] — no bundled list (normal case, never reje
 
 ## Version History
 
-- **Unreleased** — Opt-in `./subdivisions` (ISO 3166-2): bundled US + CA as
+- **Unreleased** — Moved off Deno: Node tooling (pnpm, `node:test`, `tsc`, Biome),
+  `package.json` the manifest of record, JSR from `jsr.json`. Published artifacts
+  unchanged.
+- **1.1.0** — Opt-in `./subdivisions` (ISO 3166-2): bundled US + CA as
   per-country static modules, plus lazy `loadSubdivisions` / registry mirroring
   the locale machinery.
 - **1.0.0** — Initial release. Core lookups, prebuilt maps, flag helpers,

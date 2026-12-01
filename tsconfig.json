@@ -1,0 +1,32 @@
+{
+	// Editor + `pnpm run typecheck` view: src, tests and scripts, no output. Node runs the
+	// source with its types stripped and never checks them, so this is the type gate.
+	"compilerOptions": {
+		"target": "es2024",
+		// es2024 for Object.groupBy (tests/subdivisions.test.ts); nothing in src/ needs the
+		// DOM lib: the dataset is runtime-neutral
+		"lib": ["es2024"],
+		"module": "nodenext",
+		"moduleResolution": "nodenext",
+		"types": ["node"],
+		// scripts/gen-data.ts imports i18n-iso-countries' locale JSON
+		"resolveJsonModule": true,
+
+		"strict": true,
+		// noUncheckedIndexedAccess is off: Deno never had it, and the move off Deno
+		// changes no code
+		"noImplicitOverride": true,
+		"noFallthroughCasesInSwitch": true,
+		"skipLibCheck": true,
+
+		// erasable-only TS: what Node's type stripping can run unchanged
+		"verbatimModuleSyntax": true,
+		"erasableSyntaxOnly": true,
+		// imports keep their `.ts` extension in source; tsc rewrites them to `.js` on emit
+		"allowImportingTsExtensions": true,
+		"rewriteRelativeImportExtensions": true,
+
+		"noEmit": true
+	},
+	"include": ["src", "tests", "scripts"]
+}

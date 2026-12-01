@@ -12,7 +12,7 @@ import type { Subdivision } from "../types.ts";
  * Want states only? Filter by `category` ("state" | "district" | "outlying area").
  * USPS military "states" (AA/AE/AP) are not ISO subdivisions and are not listed.
  */
-// deno-fmt-ignore
+// biome-ignore format: one subdivision per line
 // prettier-ignore
 const US: Subdivision[] = [
 	{ code: "AL", name: "Alabama", category: "state" },

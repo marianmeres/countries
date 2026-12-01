@@ -18,7 +18,7 @@ import { SEED } from "../scripts/_seed.ts";
 
 const EXPECTED_COUNT = 234;
 
-test("data: generated COUNTRIES is in sync with the seed (run `deno task gen`)", () => {
+test("data: generated COUNTRIES is in sync with the seed (run `pnpm run gen`)", () => {
 	assert.deepStrictEqual(COUNTRIES.map((c) => c.iso), SEED.map((s) => s.iso));
 	for (const s of SEED) {
 		const c = byIso(s.iso)!;

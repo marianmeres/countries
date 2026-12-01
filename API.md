@@ -313,7 +313,7 @@ getName("DE"); // "Germany"
 
 Imported from `@marianmeres/countries/search`. Opt-in so the core stays
 dependency-free — this is the only entry point that pulls in
-[`@marianmeres/searchable`](https://jsr.io/@marianmeres/searchable). Matching is
+[`@marianmeres/searchable`](https://www.npmjs.com/package/@marianmeres/searchable). Matching is
 case- and accent-insensitive.
 
 #### `createCountrySearch(options?)`

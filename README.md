@@ -4,8 +4,8 @@
 [![JSR version](https://jsr.io/badges/@marianmeres/countries)](https://jsr.io/@marianmeres/countries)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-A thin, dependency-free country dataset for Deno and Node: ISO codes, dial codes,
-flags, continents, currencies, capitals and native names — with lazy,
+A thin, dependency-free country dataset for the browser and the server: ISO codes,
+dial codes, flags, continents, currencies, capitals and native names — with lazy,
 tree-shakeable **en/sk i18n** (English by default) and optional fuzzy **search**.
 
 - **Zero-dependency core.** Direct lookups by alpha-2 / alpha-3 / numeric / dial
@@ -13,7 +13,7 @@ tree-shakeable **en/sk i18n** (English by default) and optional fuzzy **search**
 - **Lazy, tree-shakeable locales.** English is baked in and synchronous; other
   locales load on demand as their own code-split chunk. Extensible with your own.
 - **Opt-in fuzzy search** (`/search`) built on
-  [`@marianmeres/searchable`](https://jsr.io/@marianmeres/searchable) — typo- and
+  [`@marianmeres/searchable`](https://www.npmjs.com/package/@marianmeres/searchable) — typo- and
   accent-tolerant, with custom aliases.
 - **Opt-in IANA timezones** (`/timezones`).
 - **Opt-in ISO 3166-2 subdivisions** (`/subdivisions`) — US states, Canadian
@@ -22,12 +22,11 @@ tree-shakeable **en/sk i18n** (English by default) and optional fuzzy **search**
 ## Install
 
 ```sh
-# Deno
-deno add jsr:@marianmeres/countries
-
-# npm / pnpm / yarn / bun (via JSR)
-npx jsr add @marianmeres/countries
+npm install @marianmeres/countries
 ```
+
+Also on [JSR](https://jsr.io/@marianmeres/countries) for Deno:
+`deno add jsr:@marianmeres/countries`.
 
 ```ts
 import { byContinent, byDialCode, byIso, loadLocale } from "@marianmeres/countries";
@@ -255,14 +254,36 @@ Caveats:
 Regenerate after editing [`scripts/_seed.ts`](scripts/_seed.ts):
 
 ```sh
-deno task gen   # rewrites src/_data.ts, src/_timezones.ts, src/locales/*.ts
+pnpm run gen   # rewrites src/_data.ts, src/_timezones.ts, src/locales/*.ts
 ```
+
+The three sources are exact-pinned dev dependencies, so a re-run reads the same data.
 
 Output is deterministic (re-running produces byte-identical files), so the
 generated files are committed.
 
 Subdivision lists (`src/subdivisions/*.ts`) are hand-maintained from the
 ISO 3166-2 standard directly and are not part of the generator.
+
+## Development
+
+Node LTS (`.node-version`), pnpm, Biome, `node:test`. The source is erasable-only
+TypeScript that Node runs directly in the tests; `dist/` is built only for publishing to
+npm. JSR is served the `.ts` source (`jsr.json`).
+
+| Command                             | Does                                                               |
+| ----------------------------------- | ------------------------------------------------------------------ |
+| `pnpm install`                      | installs the dev tooling                                           |
+| `pnpm test` / `pnpm run test:watch` | `node --test` over `tests/**/*.test.ts`                            |
+| `pnpm run test:deno`                | the same suite on Deno, resolved as JSR consumers see it           |
+| `pnpm run typecheck`                | `tsc --noEmit` over `src`, `tests` and `scripts`                   |
+| `pnpm run lint` / `pnpm run format` | `biome check .` read-only / with `--write`                         |
+| `pnpm run gen`                      | regenerates the data files from `scripts/_seed.ts`                 |
+| `pnpm run build`                    | `tsc -p tsconfig.build.json` → `dist/`                             |
+| `pnpm run smoke`                    | builds, packs and installs the npm package, imports every entry    |
+| `pnpm run ci`                       | typecheck + lint + test + smoke, what CI runs                      |
+| `pnpm run jsr:check`                | `deno publish --dry-run` with the `package.json` version           |
+| `pnpm run rp` / `pnpm run rpm`      | patch / minor release, then publish to npm and JSR                 |
 
 ## License
 
